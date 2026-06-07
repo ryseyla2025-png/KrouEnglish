@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krou English - កម្មវិធីជំនួយការបង្រៀនភាសាអង់គ្លេស</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;600;700;900&family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #7dd3fc 0%, #c084fc 50%, #f472b6 100%);
+            background-attachment: fixed;
+        }
+        .english-font { font-family: 'Poppins', sans-serif; }
+        @keyframes pulse-fast {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .animate-pulse-fast { animation: pulse-fast 0.8s infinite; }
+        .animate-bounce-fast { animation: bounce 0.8s infinite; }
+        .word-glow { text-shadow: 0 4px 20px rgba(236, 72, 153, 0.4); }
+        .timer-glow-green { box-shadow: 0 0 20px rgba(34, 197, 94, 0.6); }
+        .timer-glow-yellow { box-shadow: 0 0 20px rgba(234, 179, 8, 0.6); }
+        .timer-glow-red { box-shadow: 0 0 25px rgba(239, 68, 68, 0.8); }
+        .scramble-block {
+            display: inline-flex; align-items: center; justify-content: center;
+            background: white; color: #4f46e5; font-weight: 900; border-radius: 1rem;
+            border-bottom-width: 6px; border-color: #c7d2fe;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); transition: all 0.2s; text-transform: uppercase;
+        }
+        .scramble-block.correct { color: #16a34a; border-color: #bbf7d0; background: #f0fdf4; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.5); border-radius: 10px; }
+
+        /* ===== FLASHCARD FULLSCREEN STYLES ===== */
+        .perspective-1000 { perspective: 1000px; }
+        .flip-card-inner {
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); /* Smoother flip transition */
+            transform-style: preserve-3d;
+            width: 100%; height: 100%;
+        }
+        .flip-card-front, .flip-card-back {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .flip-card-back { transform: rotateY(180deg); }
+
+        #fc-review-modal {
+            background: radial-gradient(ellipse at 30% 20%, #1e1b4b 0%, #0f0e1a 100%);
+        }
+        .fc-card-wrap {
+            width: min(600px, 92vw);
+            height: min(500px, 60vh);
+        }
+        @keyframes fc-card-enter {
+            from { opacity: 0; transform: translateY(40px) scale(0.94); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .fc-card-animate { animation: fc-card-enter 0.45s cubic-bezier(0.22,1,0.36,1) both; }
+
+        .fc-dot { width: 10px; height: 10px; border-radius: 9999px; background: rgba(255,255,255,0.2); transition: all 0.3s; }
+        .fc-dot.active { background: #f472b6; transform: scale(1.4); }
+
+        /* ===== SCORE CELEBRATION MODAL ===== */
+        #score-celebrate-modal {
+            background: radial-gradient(ellipse at center, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.97) 100%);
+        }
+        @keyframes name-pop {
+            0%   { transform: scale(0.3) rotate(-8deg); opacity: 0; }
+            60%  { transform: scale(1.15) rotate(2deg); opacity: 1; }
+            80%  { transform: scale(0.95) rotate(-1deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        .name-pop { animation: name-pop 0.7s cubic-bezier(0.22,1,0.36,1) both; }
+        @keyframes pts-fly {
+            0%   { transform: translateY(30px) scale(0.5); opacity: 0; }
+            60%  { transform: translateY(-8px) scale(1.2); opacity: 1; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .pts-fly { animation: pts-fly 0.5s 0.35s cubic-bezier(0.22,1,0.36,1) both; }
+
+        @keyframes confetti-drop {
+            0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: fixed; top: -20px; width: 10px; height: 10px;
+            animation: confetti-drop linear forwards;
+            border-radius: 2px; pointer-events: none; z-index: 200;
+        }
+
+        .lb-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 14px; transition: all 0.3s; }
+        .lb-row.highlight { background: linear-gradient(90deg, rgba(251,191,36,0.3), rgba(251,191,36,0.05)); border: 1px solid rgba(251,191,36,0.5); }
+        @keyframes row-in {
+            from { opacity: 0; transform: translateX(-20px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+        .lb-row { animation: row-in 0.4s both; }
+
+        @keyframes shimmer {
+            0%   { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        .shimmer-text {
+            background: linear-gradient(90deg, #fbbf24, #f472b6, #a78bfa, #fbbf24);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 2s linear infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col justify-between selection:bg-pink-300 selection:text-pink-900">
+
+    <!-- Header -->
+    <header class="bg-white/70 backdrop-blur-md px-6 py-4 flex flex-wrap justify-between items-center gap-4 sticky top-0 z-50 shadow-sm border-b border-white/50">
+        <div class="flex items-center gap-3">
+            <div class="bg-gradient-to-br from-pink-400 to-purple-500 p-3 rounded-2xl shadow-lg shadow-pink-500/30 text-3xl animate-bounce-fast">🐝</div>
+            <div>
+                <h1 class="text-2xl md:text-3xl font-extrabold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600">Krou English</h1>
+                <p class="text-sm font-semibold text-indigo-700">ជំនួយការបង្រៀនដ៏សំបូរបែបសម្រាប់លោកគ្រូ អ្នកគ្រូ!</p>
+            </div>
+        </div>
+        <div class="flex bg-white/50 p-1.5 rounded-full border border-white/60 shadow-inner overflow-x-auto">
+            <button onclick="switchTab('setup')" id="tab-setup" class="whitespace-nowrap px-5 py-2.5 rounded-full text-base font-bold transition-all duration-300 bg-pink-500 text-white shadow-md">⚙️ រៀបចំបញ្ជី</button>
+            <button onclick="switchTab('arena')" id="tab-arena" class="whitespace-nowrap px-5 py-2.5 rounded-full text-base font-bold transition-all duration-300 text-slate-600 hover:text-slate-800 hover:bg-white/40">🎮 សង្វៀនប្រកួត</button>
+            <button onclick="switchTab('leaderboard')" id="tab-leaderboard" class="whitespace-nowrap px-5 py-2.5 rounded-full text-base font-bold transition-all duration-300 text-slate-600 hover:text-slate-800 hover:bg-white/40">🏆 តារាងពិន្ទុ</button>
+            <button onclick="switchTab('flashcards')" id="tab-flashcards" class="whitespace-nowrap px-5 py-2.5 rounded-full text-base font-bold transition-all duration-300 text-slate-600 hover:text-slate-800 hover:bg-white/40">📇 កាតពាក្យ</button>
+        </div>
+    </header>
+
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-7xl">
+
+        <!-- TAB 1: SETUP -->
+        <section id="view-setup" class="space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white/80 border-2 border-white/80 rounded-3xl p-6 lg:p-8 backdrop-blur-md shadow-xl relative overflow-hidden h-full">
+                    <div class="absolute -right-6 -top-6 text-8xl opacity-10">🧑‍🎓</div>
+                    <div class="flex flex-wrap justify-between items-center mb-4 relative z-10 gap-2">
+                        <h2 class="text-xl md:text-2xl font-black text-indigo-900">បញ្ជីឈ្មោះសិស្ស (<span id="student-count" class="text-pink-600">0</span>)</h2>
+                        <button onclick="clearStudents()" class="text-sm font-bold text-rose-500 hover:text-rose-600 hover:underline bg-rose-50 px-3 py-1 rounded-full">លុបទាំងអស់</button>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-600 mb-4">បញ្ចូលឈ្មោះសិស្ស ដោយប្រើប្រាស់សញ្ញាក្បៀស ( , ) ឬចុះបន្ទាត់ថ្មី</p>
+                    <textarea id="input-students" class="w-full h-40 bg-white border-2 border-purple-200 rounded-2xl p-4 text-slate-800 focus:outline-none focus:border-pink-400 focus:ring-4 focus:ring-pink-100 font-sans text-lg leading-relaxed shadow-inner" placeholder="ឧទាហរណ៍៖&#10;សុខា&#10;ធីតា"></textarea>
+                    <div class="mt-4">
+                        <button onclick="loadSampleStudents()" class="bg-purple-100 border-2 border-purple-200 hover:bg-purple-200 text-sm font-bold px-4 py-2 rounded-full transition text-purple-700">📥 គំរូឈ្មោះ</button>
+                    </div>
+                </div>
+
+                <div class="bg-white/80 border-2 border-white/80 rounded-3xl p-6 lg:p-8 backdrop-blur-md shadow-xl relative overflow-hidden h-full">
+                    <div class="absolute -right-6 -top-6 text-8xl opacity-10">📝</div>
+                    <div class="flex flex-wrap justify-between items-center mb-4 relative z-10 gap-2">
+                        <h2 class="text-xl md:text-2xl font-black text-indigo-900">បញ្ជីពាក្យ (<span id="word-count" class="text-pink-600">0</span>)</h2>
+                        <button onclick="clearWords()" class="text-sm font-bold text-rose-500 hover:text-rose-600 hover:underline bg-rose-50 px-3 py-1 rounded-full">លុបទាំងអស់</button>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-600 mb-4">សម្រាប់ "ប្រកបពាក្យ" និង "តម្រៀបអក្សរ"</p>
+                    <textarea id="input-words" class="w-full h-40 bg-white border-2 border-purple-200 rounded-2xl p-4 text-slate-800 focus:outline-none focus:border-pink-400 focus:ring-4 focus:ring-pink-100 font-mono text-lg leading-relaxed shadow-inner" placeholder="Example:&#10;apple&#10;banana"></textarea>
+                    <div class="mt-4 flex flex-wrap gap-2 items-center">
+                        <button onclick="loadWordPreset('easy')" class="bg-emerald-100 border-2 border-emerald-200 hover:bg-emerald-200 text-sm font-bold px-3 py-1.5 rounded-full text-emerald-700 transition">🟢 ងាយ</button>
+                        <button onclick="loadWordPreset('medium')" class="bg-amber-100 border-2 border-amber-200 hover:bg-amber-200 text-sm font-bold px-3 py-1.5 rounded-full text-amber-700 transition">🟡 មធ្យម</button>
+                        <button onclick="loadWordPreset('hard')" class="bg-rose-100 border-2 border-rose-200 hover:bg-rose-200 text-sm font-bold px-3 py-1.5 rounded-full text-rose-700 transition">🔴 ពិបាក</button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 bg-white/80 border-2 border-white/80 rounded-3xl p-6 lg:p-8 backdrop-blur-md shadow-xl relative overflow-hidden">
+                    <div class="absolute -right-6 -top-6 text-8xl opacity-10">🧩</div>
+                    <div class="flex flex-wrap justify-between items-center mb-4 relative z-10 gap-2">
+                        <h2 class="text-xl md:text-2xl font-black text-indigo-900">បញ្ជីល្បះ (<span id="sentence-count" class="text-pink-600">0</span>)</h2>
+                        <button onclick="clearSentences()" class="text-sm font-bold text-rose-500 hover:text-rose-600 hover:underline bg-rose-50 px-3 py-1 rounded-full">លុបទាំងអស់</button>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-600 mb-4">សម្រាប់ "តម្រៀបល្បះ" (បញ្ចូលមួយល្បះក្នុងមួយបន្ទាត់)</p>
+                    <textarea id="input-sentences" class="w-full h-32 bg-white border-2 border-purple-200 rounded-2xl p-4 text-slate-800 focus:outline-none focus:border-pink-400 focus:ring-4 focus:ring-pink-100 font-mono text-lg leading-relaxed shadow-inner" placeholder="Example:&#10;I am a good student.&#10;The cat is sleeping on the sofa."></textarea>
+                    <div class="mt-4 flex flex-wrap gap-2 items-center">
+                        <button onclick="loadSentencePreset('easy')" class="bg-emerald-100 border-2 border-emerald-200 hover:bg-emerald-200 text-sm font-bold px-3 py-1.5 rounded-full text-emerald-700 transition">🟢 ងាយ</button>
+                        <button onclick="loadSentencePreset('medium')" class="bg-amber-100 border-2 border-amber-200 hover:bg-amber-200 text-sm font-bold px-3 py-1.5 rounded-full text-amber-700 transition">🟡 មធ្យម</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-center">
+                <button onclick="saveAllData()" class="bg-gradient-to-r from-pink-500 to-rose-400 hover:from-pink-600 hover:to-rose-500 text-xl font-black px-12 py-4 rounded-full transition shadow-xl shadow-pink-500/30 text-white transform hover:scale-105">
+                    💾 រក្សាទុកបញ្ជីទាំងអស់
+                </button>
+            </div>
+
+            <div class="bg-white/90 border-4 border-white rounded-3xl p-8 text-center shadow-2xl backdrop-blur-sm mt-8">
+                <div class="text-5xl mb-4">🚀</div>
+                <h3 class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600 mb-3">រួចរាល់សម្រាប់ការប្រកួតហើយឬនៅ?</h3>
+                <p class="text-lg font-semibold text-slate-600 max-w-2xl mx-auto mb-6">ចុចប៊ូតុងខាងក្រោមដើម្បីចូលទៅកាន់សង្វៀនប្រកួតភ្លាមៗ!</p>
+                <button onclick="switchTab('arena')" class="bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-slate-900 font-black text-xl px-12 py-5 rounded-full transition-all duration-300 shadow-xl shadow-yellow-500/40 hover:scale-105 active:scale-95 inline-flex items-center gap-3 border-4 border-white">
+                    🎮 ចូលទៅកាន់សង្វៀនប្រកួត!
+                </button>
+            </div>
+        </section>
+
+        <!-- TAB 2: ARENA -->
+        <section id="view-arena" class="hidden space-y-6">
+            <div id="arena-warning" class="hidden bg-white/95 border-4 border-amber-300 text-amber-700 p-8 rounded-3xl text-center shadow-xl">
+                <span class="text-5xl block mb-4">⚠️</span>
+                <p class="text-2xl font-bold">សូមត្រឡប់ទៅ <button onclick="switchTab('setup')" class="underline font-black text-pink-600 hover:text-pink-700">ទំព័ររៀបចំ</button></p>
+                <p class="text-lg font-semibold mt-2">ដើម្បីបញ្ចូលទិន្នន័យ (សិស្ស, ពាក្យ ឬ ល្បះ) ជាមុនសិន។</p>
+            </div>
+
+            <div id="arena-interface" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-4 bg-white/90 border-2 border-white rounded-3xl p-6 md:p-8 backdrop-blur-md shadow-2xl flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-2xl font-black text-indigo-900 mb-6 flex items-center justify-center gap-3 bg-indigo-50 py-3 rounded-2xl">🎯 ជ្រើសរើសអ្នកប្រកួត</h2>
+                        <div class="space-y-6 my-8 relative">
+                            <div class="relative bg-gradient-to-br from-blue-50 to-blue-100 rounded-3xl p-6 border-4 border-blue-200 shadow-lg flex flex-col items-center gap-2 overflow-hidden" id="slot-player-1-card">
+                                <div class="absolute -right-4 -top-4 text-8xl opacity-20 select-none">🔵</div>
+                                <span class="bg-blue-500 text-white text-sm font-black px-4 py-1.5 rounded-full shadow-md z-10">សិស្សទី១</span>
+                                <div id="slot-player-1" class="text-3xl md:text-4xl font-black text-blue-800 truncate w-full text-center z-10 mt-2">- ចាំបង្វិល -</div>
+                                <div id="slot-player-1-score" class="text-2xl font-black text-blue-600 bg-white/60 px-4 py-1 rounded-full mt-2 z-10">0 Pts</div>
+                            </div>
+                            <div class="flex justify-center -my-8 relative z-20">
+                                <div class="bg-gradient-to-r from-pink-500 to-rose-500 text-white font-black text-3xl w-16 h-16 flex items-center justify-center rounded-full shadow-xl shadow-pink-500/40 border-4 border-white transform rotate-12 animate-pulse-fast">VS</div>
+                            </div>
+                            <div class="relative bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-3xl p-6 border-4 border-emerald-200 shadow-lg flex flex-col items-center gap-2 overflow-hidden" id="slot-player-2-card">
+                                <div class="absolute -left-4 -bottom-4 text-8xl opacity-20 select-none">🟢</div>
+                                <span class="bg-emerald-500 text-white text-sm font-black px-4 py-1.5 rounded-full shadow-md z-10">សិស្សទី២</span>
+                                <div id="slot-player-2" class="text-3xl md:text-4xl font-black text-emerald-800 truncate w-full text-center z-10 mt-2">- ចាំបង្វិល -</div>
+                                <div id="slot-player-2-score" class="text-2xl font-black text-emerald-600 bg-white/60 px-4 py-1 rounded-full mt-2 z-10">0 Pts</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <button onclick="spinMatch()" id="btn-spin" class="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 text-white font-black text-xl py-5 rounded-full transition-transform hover:scale-[1.02] active:scale-[0.98] shadow-xl shadow-pink-500/40 flex items-center justify-center gap-3 border-2 border-white/50">
+                            <span class="text-3xl">🔄</span> បង្វិលរកគូប្រកួតថ្មី
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-8 bg-white/90 border-2 border-white rounded-3xl p-6 md:p-8 backdrop-blur-md shadow-2xl flex flex-col justify-between">
+                    <div class="mb-6 flex flex-wrap justify-center gap-3 bg-pink-50/50 p-2 rounded-3xl border-2 border-pink-100 shadow-inner">
+                        <button onclick="setGameMode('spelling')" id="mode-spelling" class="flex-1 min-w-[120px] bg-pink-500 text-white font-black py-3 px-4 rounded-2xl shadow-md transition-all duration-300 text-sm md:text-base border-2 border-pink-400">🎤 ប្រកបពាក្យ</button>
+                        <button onclick="setGameMode('word_scramble')" id="mode-word_scramble" class="flex-1 min-w-[120px] bg-white text-slate-500 hover:text-slate-800 hover:bg-slate-50 font-black py-3 px-4 rounded-2xl transition-all duration-300 text-sm md:text-base border-2 border-transparent">🔀 តម្រៀបអក្សរ</button>
+                        <button onclick="setGameMode('sentence_scramble')" id="mode-sentence_scramble" class="flex-1 min-w-[120px] bg-white text-slate-500 hover:text-slate-800 hover:bg-slate-50 font-black py-3 px-4 rounded-2xl transition-all duration-300 text-sm md:text-base border-2 border-transparent">🧩 តម្រៀបល្បះ</button>
+                    </div>
+
+                    <div class="flex flex-wrap justify-between items-center gap-4 bg-slate-50 p-4 rounded-2xl mb-4 border border-slate-100">
+                        <h2 id="arena-stage-title" class="text-xl md:text-2xl font-black text-slate-700 flex items-center gap-2">🎤 ដំណាក់កាលប្រកបពាក្យ</h2>
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="toggleWordVisibility()" id="btn-toggle-word" class="bg-white border-2 border-slate-200 hover:bg-slate-100 text-base font-bold px-4 py-2.5 rounded-full transition flex items-center gap-2 text-slate-700 shadow-sm">
+                                <span id="toggle-icon" class="text-xl">👁️</span> <span id="toggle-text">លាក់ពាក្យ</span>
+                            </button>
+                            <button onclick="pronounceTarget()" class="bg-amber-100 border-2 border-amber-300 hover:bg-amber-200 text-amber-800 text-base font-bold px-4 py-2.5 rounded-full transition flex items-center gap-2 shadow-sm">
+                                <span class="text-xl">🔊</span> អាន
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="my-6 text-center py-10 relative bg-gradient-to-b from-white to-indigo-50/50 rounded-3xl border-2 border-indigo-100 shadow-inner min-h-[300px] flex flex-col justify-center px-4">
+                        <div id="dynamic-arena-display" class="w-full flex flex-col items-center justify-center transition-all duration-300">
+                            <h2 class="english-font text-[3rem] font-black text-slate-300">- ចាប់ផ្ដើម -</h2>
+                        </div>
+                        <div class="mt-12 w-full max-w-2xl mx-auto px-2">
+                            <div class="flex justify-between items-end mb-3">
+                                <span class="text-lg font-bold text-slate-500">ពេលវេលា៖</span>
+                                <span id="timer-text" class="font-black text-emerald-500 text-3xl md:text-4xl">15 វិនាទី</span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-8 overflow-hidden border-4 border-white shadow-inner p-1">
+                                <div id="timer-bar" class="bg-gradient-to-r from-emerald-400 to-green-400 h-full rounded-full transition-all duration-1000 w-full timer-glow-green"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <div class="flex flex-wrap gap-4 justify-center mb-8">
+                            <button onclick="startChallenge()" id="btn-start-round" class="bg-gradient-to-r from-emerald-400 to-green-500 hover:from-emerald-300 hover:to-green-400 text-white font-black text-xl px-10 py-4 rounded-full transition shadow-xl shadow-green-500/30 flex items-center gap-3 border-2 border-white transform hover:-translate-y-1">
+                                ▶️ ចាប់ផ្ដើមរាប់ថយក្រោយ
+                            </button>
+                            <button onclick="nextChallenge()" id="btn-next-challenge" class="bg-white border-4 border-indigo-100 hover:bg-indigo-50 text-indigo-600 font-black text-xl px-8 py-4 rounded-full transition flex items-center gap-2 shadow-md hover:shadow-lg">
+                                ⏭️ ប្ដូរថ្មី
+                            </button>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-3xl p-6 border-2 border-slate-100">
+                            <h3 class="text-center font-bold text-slate-500 mb-4 text-sm uppercase tracking-wider">ផ្តល់ពិន្ទុបន្ទាប់ពីចប់៖</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <button onclick="awardScore('player1')" id="btn-win-p1" disabled class="bg-white border-4 border-blue-100 hover:border-blue-300 hover:bg-blue-50 text-blue-700 font-bold p-4 rounded-2xl transition flex flex-col items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md">
+                                    <span class="text-3xl">🔵</span><span class="text-base">សិស្សទី១ ត្រូវ (+១០)</span>
+                                </button>
+                                <div class="flex flex-col gap-4">
+                                    <button onclick="awardScore('draw')" id="btn-win-both" disabled class="flex-1 bg-white border-4 border-purple-100 hover:border-purple-300 hover:bg-purple-50 text-purple-700 font-bold p-3 rounded-2xl transition flex flex-col items-center justify-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md">
+                                        <span class="text-2xl">🤝</span><span class="text-sm">ត្រូវទាំង២ (+៥)</span>
+                                    </button>
+                                    <button onclick="awardScore('none')" id="btn-fail-all" disabled class="flex-1 bg-white border-4 border-rose-100 hover:border-rose-300 hover:bg-rose-50 text-rose-600 font-bold p-3 rounded-2xl transition flex items-center justify-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md">
+                                        ❌ ខុសទាំងអស់
+                                    </button>
+                                </div>
+                                <button onclick="awardScore('player2')" id="btn-win-p2" disabled class="bg-white border-4 border-emerald-100 hover:border-emerald-300 hover:bg-emerald-50 text-emerald-700 font-bold p-4 rounded-2xl transition flex flex-col items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md">
+                                    <span class="text-3xl">🟢</span><span class="text-base">សិស្សទី២ ត្រូវ (+១០)</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: LEADERBOARD -->
+        <section id="view-leaderboard" class="hidden space-y-6">
+            <div class="bg-white/90 border-4 border-white rounded-3xl p-8 backdrop-blur-md shadow-2xl max-w-4xl mx-auto relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 text-[10rem] opacity-10">🏆</div>
+                <div class="flex flex-wrap justify-between items-center border-b-4 border-slate-100 pb-6 mb-6 relative z-10">
+                    <h2 class="text-3xl font-black text-indigo-900 flex items-center gap-3">🏆 តារាងចំណាត់ថ្នាក់ពិន្ទុ</h2>
+                    <button onclick="resetScores()" class="bg-rose-100 border-2 border-rose-200 hover:bg-rose-200 text-rose-700 font-bold text-sm px-5 py-2.5 rounded-full transition shadow-sm mt-4 sm:mt-0">🔄 កំណត់ពិន្ទុឡើងវិញ (Reset)</button>
+                </div>
+                <div class="overflow-x-auto relative z-10">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-base md:text-lg border-y-2 border-slate-100">
+                                <th class="py-4 px-6 text-center w-20 font-black">លេខ</th>
+                                <th class="py-4 px-6 font-black">ឈ្មោះសិស្ស</th>
+                                <th class="py-4 px-6 text-center w-32 font-black">ឆ្លើយត្រូវ</th>
+                                <th class="py-4 px-6 text-right w-40 font-black">ពិន្ទុសរុប</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-body" class="divide-y-2 divide-slate-100"></tbody>
+                    </table>
+                </div>
+                <div id="leaderboard-empty" class="hidden text-center py-16 text-slate-500 relative z-10">
+                    <span class="text-7xl block mb-4">📭</span>
+                    <p class="text-xl font-bold">មិនទាន់មានពិន្ទុនៅឡើយទេ!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: FLASHCARDS -->
+        <section id="view-flashcards" class="hidden space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="bg-white/80 border-2 border-white/80 rounded-3xl p-6 backdrop-blur-md shadow-xl lg:col-span-1 h-fit">
+                    <h2 class="text-xl md:text-2xl font-black text-indigo-900 mb-6">✨ បង្កើតកាតពាក្យថ្មី</h2>
+                    <div class="space-y-4">
+                        <input id="fc-word" type="text" placeholder="ពាក្យ (Word)" class="w-full bg-white border-2 border-purple-200 rounded-xl p-3 focus:border-pink-400 focus:ring-2 focus:ring-pink-100 outline-none font-bold text-lg text-slate-800">
+                        <input id="fc-meaning" type="text" placeholder="អត្ថន័យ (Meaning)" class="w-full bg-white border-2 border-purple-200 rounded-xl p-3 focus:border-pink-400 focus:ring-2 focus:ring-pink-100 outline-none font-bold text-lg text-slate-800">
+                        <div class="border-2 border-dashed border-purple-300 rounded-xl p-4 text-center hover:bg-purple-50 transition cursor-pointer relative">
+                            <input type="file" id="fc-image" accept="image/*" onchange="handleImageUpload(event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                            <span class="text-purple-600 font-bold flex flex-col items-center gap-2">
+                                <span class="text-2xl">📸</span>ជ្រើសរើសរូបភាព (ជាជម្រើស)
+                            </span>
+                            <img id="fc-image-preview" class="hidden mt-3 max-h-32 rounded-lg mx-auto shadow-md object-cover">
+                        </div>
+                        <button onclick="addFlashcard()" class="w-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white font-black py-3 rounded-xl shadow-lg hover:scale-[1.02] active:scale-95 transition-all duration-300 mt-2">
+                            + បន្ថែមចូលបញ្ជី
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white/80 border-2 border-white/80 rounded-3xl p-6 backdrop-blur-md shadow-xl lg:col-span-2">
+                    <div class="flex flex-wrap justify-between items-center mb-6 gap-4 border-b-4 border-slate-100 pb-4">
+                        <h2 class="text-xl md:text-2xl font-black text-indigo-900">📇 បញ្ជីកាតពាក្យ (<span id="fc-count" class="text-pink-600">0</span>)</h2>
+                        <div class="flex flex-wrap gap-2 items-center">
+                            <!-- Toggle Button for Front/Back display Mode -->
+                            <button onclick="toggleFcDisplayMode()" id="btn-fc-mode" class="bg-indigo-100 border-2 border-indigo-200 hover:bg-indigo-200 text-indigo-800 font-black px-4 py-3 rounded-full transition flex items-center gap-2 shadow-sm text-sm">
+                                🔀 មុខ: ពាក្យ
+                            </button>
+                            <button onclick="openFlashcardReview()" class="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-black px-6 py-3 rounded-full shadow-lg shadow-pink-500/30 flex items-center gap-2 transition hover:scale-105 active:scale-95">
+                                ▶️ ចាប់ផ្ដើមរៀន
+                            </button>
+                        </div>
+                    </div>
+                    <div id="flashcard-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4 max-h-[500px] overflow-y-auto p-2"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ============================================================
+         FLASHCARD REVIEW MODAL — FULLSCREEN REDESIGN (Responsive)
+    ============================================================ -->
+    <div id="fc-review-modal" class="fixed inset-0 flex flex-col items-center z-[120] hidden py-4 md:py-6 px-4" style="background: radial-gradient(ellipse at 30% 20%, #1e1b4b 0%, #0f0e1a 100%);">
+        
+        <!-- Top Bar -->
+        <div class="w-full max-w-3xl flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <span class="text-white/40 font-bold text-sm uppercase tracking-widest hidden sm:inline">FLASHCARD</span>
+                <span id="fc-review-counter" class="text-white font-black text-lg md:text-xl bg-white/10 px-4 py-1.5 rounded-full border border-white/10">1 / 10</span>
+            </div>
+            <button onclick="closeFlashcardReview()" class="bg-white/10 hover:bg-rose-500/80 text-white rounded-full w-10 h-10 md:w-11 md:h-11 flex items-center justify-center font-bold transition border border-white/10 text-lg">✕</button>
+        </div>
+
+        <!-- Progress dots -->
+        <div id="fc-progress-dots" class="flex gap-2 justify-center flex-wrap max-w-sm mt-4 mb-auto"></div>
+
+        <!-- Flip Card - FULL SIZE & RESPONSIVE -->
+        <div class="fc-card-wrap perspective-1000 cursor-pointer my-auto" onclick="flipReviewCard(event)">
+            <div id="fc-review-inner" class="flip-card-inner w-full h-full relative rounded-[2rem] shadow-2xl">
+                <!-- FRONT: Content injected via JS -->
+                <div class="flip-card-front absolute inset-0 rounded-[2rem] overflow-hidden flex flex-col items-center justify-center select-none"
+                     style="background: linear-gradient(145deg, #ffffff 0%, #f0f0ff 100%); border: 6px solid rgba(255,255,255,0.15);">
+                </div>
+
+                <!-- BACK: Content injected via JS -->
+                <div class="flip-card-back absolute inset-0 rounded-[2rem] overflow-hidden flex flex-col items-center justify-center gap-4 select-none"
+                     style="background: linear-gradient(145deg, #312e81 0%, #4c1d95 50%, #831843 100%); border: 6px solid rgba(255,255,255,0.15);">
+                </div>
+            </div>
+        </div>
+
+        <!-- Nav Buttons -->
+        <div class="w-full max-w-[600px] flex justify-between items-center gap-4 mt-auto pt-6">
+            <button onclick="prevFlashcard(event)" class="flex-1 bg-white/10 hover:bg-white/20 text-white border border-white/20 font-black py-3 md:py-4 rounded-2xl hover:scale-[1.02] active:scale-95 transition text-base md:text-xl flex justify-center items-center gap-2 backdrop-blur-sm shadow-lg">
+                ⬅️ មុន
+            </button>
+            <button onclick="nextFlashcard(event)" class="flex-1 bg-white/10 hover:bg-white/20 text-white border border-white/20 font-black py-3 md:py-4 rounded-2xl hover:scale-[1.02] active:scale-95 transition text-base md:text-xl flex justify-center items-center gap-2 backdrop-blur-sm shadow-lg">
+                បន្ទាប់ ➡️
+            </button>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         SCORE CELEBRATION MODAL — BIG NAME + LEADERBOARD SNAPSHOT
+    ============================================================ -->
+    <div id="score-celebrate-modal" class="fixed inset-0 flex items-center justify-center z-[130] hidden px-4">
+        <div class="w-full max-w-md mx-auto flex flex-col items-center gap-5 relative">
+            
+            <!-- Winner Emoji -->
+            <div id="sc-emoji" class="text-8xl name-pop">🏅</div>
+
+            <!-- Winner Name BIG -->
+            <div class="text-center name-pop" style="animation-delay:0.05s">
+                <p class="text-white/50 font-bold text-sm uppercase tracking-widest mb-2" id="sc-subtitle">ទទួលបានពិន្ទុ!</p>
+                <h2 id="sc-name" class="shimmer-text text-5xl md:text-7xl font-black leading-tight">Name</h2>
+            </div>
+
+            <!-- Points badge -->
+            <div id="sc-pts" class="pts-fly bg-white text-pink-600 font-black text-3xl px-8 py-3 rounded-full shadow-2xl border-4 border-pink-100">+10 Pts</div>
+
+            <!-- LIVE Leaderboard snapshot -->
+            <div class="w-full bg-white/5 border border-white/10 rounded-3xl p-5 backdrop-blur-md pts-fly" style="animation-delay:0.15s">
+                <p class="text-white/40 text-xs font-black uppercase tracking-widest mb-4 text-center">📊 ចំណាត់ថ្នាក់បច្ចុប្បន្ន</p>
+                <div id="sc-leaderboard" class="space-y-1"></div>
+            </div>
+
+            <!-- Dismiss -->
+            <button onclick="closeCelebrationModal()" class="bg-white text-indigo-900 font-black text-lg px-10 py-4 rounded-full hover:scale-105 active:scale-95 transition shadow-2xl pts-fly" style="animation-delay:0.25s">
+                អូខេ! 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- Legacy Celebration Modal (spin result) -->
+    <div id="celebration-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-[100] hidden">
+        <div class="bg-white border-8 border-pink-200 rounded-[3rem] p-10 max-w-lg w-full mx-4 text-center shadow-2xl relative overflow-hidden">
+            <div class="absolute -top-6 -left-6 text-6xl opacity-50 animate-pulse">✨</div>
+            <div class="absolute -bottom-6 -right-6 text-6xl opacity-50 animate-pulse">🌟</div>
+            <div class="text-8xl mb-6 animate-bounce-fast" id="modal-emoji">🎉</div>
+            <h3 class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600 mb-4" id="modal-title">គូប្រកួតត្រូវបានជ្រើសរើស!</h3>
+            <p class="text-slate-600 text-lg font-bold mb-8 leading-relaxed" id="modal-body">សិស្ស ក និង សិស្ស ខ ត្រៀមខ្លួនឡើងសង្វៀន!</p>
+            <button onclick="closeModal()" class="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-black text-xl px-12 py-4 rounded-full transition shadow-xl shadow-pink-500/40 w-full">
+                អូខេ យល់ព្រម! 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-[110] flex flex-col gap-3"></div>
+
+    <script>
+    // --- Audio Engine ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(type) {
+        try {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            const now = audioCtx.currentTime;
+
+            if (type === 'tick') {
+                osc.type = 'sine'; osc.frequency.setValueAtTime(800, now);
+                gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                osc.start(now); osc.stop(now + 0.08);
+            } else if (type === 'spin') {
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(300, now);
+                osc.frequency.exponentialRampToValueAtTime(1200, now + 0.15);
+                gain.gain.setValueAtTime(0.03, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                osc.start(now); osc.stop(now + 0.15);
+            } else if (type === 'success') {
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.1); osc.frequency.setValueAtTime(783.99, now + 0.2);
+                gain.gain.setValueAtTime(0.12, now); gain.gain.setValueAtTime(0.12, now + 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                osc.start(now); osc.stop(now + 0.4);
+            } else if (type === 'buzzer') {
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(120, now);
+                osc.frequency.linearRampToValueAtTime(80, now + 0.4);
+                gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                osc.start(now); osc.stop(now + 0.45);
+            } else if (type === 'cheer') {
+                // Big layered cheer fanfare
+                ['square','triangle','sine'].forEach((waveType, i) => {
+                    const o2 = audioCtx.createOscillator();
+                    const g2 = audioCtx.createGain();
+                    o2.connect(g2); g2.connect(audioCtx.destination);
+                    o2.type = waveType;
+                    const freqs = [440, 554.37, 659.25, 880, 1046.5];
+                    freqs.forEach((f, fi) => o2.frequency.setValueAtTime(f * (i === 2 ? 2 : 1), now + fi * 0.08));
+                    g2.gain.setValueAtTime(0.06 - i*0.015, now);
+                    g2.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+                    o2.start(now); o2.stop(now + 0.85);
+                });
+            } else if (type === 'flip') {
+                osc.type = 'sine'; osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(650, now + 0.12);
+                gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                osc.start(now); osc.stop(now + 0.15);
+            } else if (type === 'award_fanfare') {
+                // Epic multi-note award sound
+                const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+                notes.forEach((freq, i) => {
+                    const o3 = audioCtx.createOscillator();
+                    const g3 = audioCtx.createGain();
+                    o3.connect(g3); g3.connect(audioCtx.destination);
+                    o3.type = 'triangle';
+                    o3.frequency.setValueAtTime(freq, now + i * 0.1);
+                    g3.gain.setValueAtTime(0, now + i * 0.1);
+                    g3.gain.linearRampToValueAtTime(0.15, now + i * 0.1 + 0.04);
+                    g3.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
+                    o3.start(now + i * 0.1); o3.stop(now + i * 0.1 + 0.4);
+                });
+            }
+        } catch (e) { console.log('Audio error:', e); }
+    }
+
+    // Confetti burst
+    function spawnConfetti(count = 60) {
+        const colors = ['#f472b6','#a78bfa','#34d399','#fbbf24','#60a5fa','#f87171','#fff'];
+        for (let i = 0; i < count; i++) {
+            const el = document.createElement('div');
+            el.className = 'confetti-piece';
+            el.style.cssText = `
+                left: ${Math.random() * 100}vw;
+                background: ${colors[Math.floor(Math.random() * colors.length)]};
+                width: ${6 + Math.random() * 10}px;
+                height: ${6 + Math.random() * 10}px;
+                border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+                animation-duration: ${1.5 + Math.random() * 2}s;
+                animation-delay: ${Math.random() * 0.5}s;
+            `;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 4000);
+        }
+    }
+
+    // --- App State ---
+    const state = {
+        students: [], words: [], sentences: [], scores: {},
+        gameMode: 'spelling',
+        currentTarget: '', isRevealed: false, scrambledItems: [],
+        flashcards: [],
+        currentDuel: { player1: '', player2: '' },
+        timer: { duration: 15, remaining: 15, interval: null, active: false }
+    };
+
+    const presets = {
+        words: {
+            easy: ["apple","cat","dog","sun","book","fish","milk","baby","game","tree"],
+            medium: ["banana","computer","elephant","language","beautiful","student","teacher","tomorrow"],
+            hard: ["vocabulary","congratulations","encyclopedia","pronunciation","environment","successful"]
+        },
+        sentences: {
+            easy: ["I am a student.","She likes apples.","The cat is sleeping.","We play football.","This is my book."],
+            medium: ["My favorite subject is mathematics.","They are going to the library.","The weather is very hot today."]
+        }
+    };
+    const sampleNames = ["សុខា","ធីតា","មុន្នី","បុប្ផា","រតនា","ដារ៉ា","វាសនា","សោភា"];
+
+    function shuffleArray(array) {
+        let curId = array.length;
+        while (0 !== curId) {
+            let randId = Math.floor(Math.random() * curId);
+            curId--;
+            let tmp = array[curId]; array[curId] = array[randId]; array[randId] = tmp;
+        }
+        return array;
+    }
+
+    window.onload = function() {
+        const savedStudents = localStorage.getItem('spell_students');
+        const savedWords = localStorage.getItem('spell_words');
+        const savedSentences = localStorage.getItem('spell_sentences');
+        const savedScores = localStorage.getItem('spell_scores');
+        const savedFlashcards = localStorage.getItem('krou_flashcards');
+
+        document.getElementById('input-students').value = savedStudents ? JSON.parse(savedStudents).join('\n') : sampleNames.join('\n');
+        document.getElementById('input-words').value = savedWords ? JSON.parse(savedWords).join('\n') : presets.words.easy.join('\n');
+        document.getElementById('input-sentences').value = savedSentences ? JSON.parse(savedSentences).join('\n') : presets.sentences.easy.join('\n');
+
+        if (savedScores) state.scores = JSON.parse(savedScores);
+        if (savedFlashcards) state.flashcards = JSON.parse(savedFlashcards);
+
+        syncFromInputs();
+        updateScoresLeaderboard();
+        renderFlashcards();
+    };
+
+    function switchTab(tabId) {
+        stopTimer();
+        ['setup','arena','leaderboard','flashcards'].forEach(tab => {
+            const btn = document.getElementById(`tab-${tab}`);
+            if (tab === tabId) {
+                btn.classList.remove('text-slate-600','hover:text-slate-800','hover:bg-white/40');
+                btn.classList.add('bg-pink-500','text-white','shadow-md');
+            } else {
+                btn.classList.add('text-slate-600','hover:text-slate-800','hover:bg-white/40');
+                btn.classList.remove('bg-pink-500','text-white','shadow-md');
+            }
+        });
+        ['setup','arena','leaderboard','flashcards'].forEach(t => document.getElementById(`view-${t}`).classList.add('hidden'));
+        document.getElementById(`view-${tabId}`).classList.remove('hidden');
+        if (tabId === 'arena') checkArenaPreconditions();
+        if (tabId === 'leaderboard') updateScoresLeaderboard();
+        if (tabId === 'flashcards') renderFlashcards();
+    }
+
+    function syncFromInputs() {
+        state.students = document.getElementById('input-students').value.split(/[\n,]+/).map(s => s.trim()).filter(s => s.length > 0);
+        document.getElementById('student-count').textContent = state.students.length;
+        state.words = document.getElementById('input-words').value.split(/[\n,]+/).map(w => w.trim()).filter(w => w.length > 0);
+        document.getElementById('word-count').textContent = state.words.length;
+        state.sentences = document.getElementById('input-sentences').value.split(/[\n]+/).map(s => s.trim()).filter(s => s.length > 0);
+        document.getElementById('sentence-count').textContent = state.sentences.length;
+        state.students.forEach(student => { if (!state.scores[student]) state.scores[student] = { score: 0, correct: 0 }; });
+    }
+
+    function saveAllData() {
+        syncFromInputs();
+        localStorage.setItem('spell_students', JSON.stringify(state.students));
+        localStorage.setItem('spell_words', JSON.stringify(state.words));
+        localStorage.setItem('spell_sentences', JSON.stringify(state.sentences));
+        showQuickNotice("✅ បានរក្សាទុកទិន្នន័យទាំងអស់ដោយជោគជ័យ!");
+    }
+
+    function clearStudents() { document.getElementById('input-students').value = ''; syncFromInputs(); }
+    function clearWords() { document.getElementById('input-words').value = ''; syncFromInputs(); }
+    function clearSentences() { document.getElementById('input-sentences').value = ''; syncFromInputs(); }
+    function loadSampleStudents() { document.getElementById('input-students').value = sampleNames.join('\n'); syncFromInputs(); }
+    function loadWordPreset(level) { if (presets.words[level]) { document.getElementById('input-words').value = presets.words[level].join('\n'); syncFromInputs(); } }
+    function loadSentencePreset(level) { if (presets.sentences[level]) { document.getElementById('input-sentences').value = presets.sentences[level].join('\n'); syncFromInputs(); } }
+
+    function showQuickNotice(message) {
+        const container = document.getElementById('toast-container');
+        const alertDiv = document.createElement('div');
+        alertDiv.className = "bg-white border-2 border-emerald-200 text-emerald-700 px-6 py-4 rounded-2xl shadow-xl text-base font-bold flex items-center gap-3 transform translate-y-10 opacity-0 transition-all duration-300";
+        alertDiv.innerHTML = message;
+        container.appendChild(alertDiv);
+        requestAnimationFrame(() => alertDiv.classList.remove('translate-y-10','opacity-0'));
+        setTimeout(() => { alertDiv.classList.add('translate-y-10','opacity-0'); setTimeout(() => alertDiv.remove(), 300); }, 3000);
+    }
+
+    // --- ARENA LOGIC ---
+    function setGameMode(mode) {
+        stopTimer(); resetGameControlButtons(); state.gameMode = mode;
+        ['spelling','word_scramble','sentence_scramble'].forEach(m => {
+            const btn = document.getElementById(`mode-${m}`);
+            if (m === mode) { btn.classList.remove('bg-white','text-slate-500','border-transparent'); btn.classList.add('bg-pink-500','text-white','border-pink-400','shadow-md'); }
+            else { btn.classList.add('bg-white','text-slate-500','border-transparent'); btn.classList.remove('bg-pink-500','text-white','border-pink-400','shadow-md'); }
+        });
+        const stageTitle = document.getElementById('arena-stage-title');
+        if (mode === 'spelling') stageTitle.innerHTML = "🎤 ដំណាក់កាលប្រកបពាក្យ";
+        if (mode === 'word_scramble') stageTitle.innerHTML = "🔀 ដំណាក់កាលតម្រៀបអក្សរ";
+        if (mode === 'sentence_scramble') stageTitle.innerHTML = "🧩 ដំណាក់កាលតម្រៀបល្បះ";
+        const toggleBtn = document.getElementById('btn-toggle-word');
+        if (mode === 'spelling') toggleBtn.classList.remove('hidden');
+        else toggleBtn.classList.add('hidden');
+        nextChallenge();
+    }
+
+    function checkArenaPreconditions() {
+        syncFromInputs();
+        const warning = document.getElementById('arena-warning');
+        const arenaInterface = document.getElementById('arena-interface');
+        if (state.students.length < 2) { warning.classList.remove('hidden'); arenaInterface.classList.add('hidden'); }
+        else { warning.classList.add('hidden'); arenaInterface.classList.remove('hidden'); if (!state.currentTarget) nextChallenge(); }
+    }
+
+    function spinMatch() {
+        if (state.students.length < 2) return;
+        stopTimer(); resetGameControlButtons();
+        const p1Name = document.getElementById('slot-player-1');
+        const p2Name = document.getElementById('slot-player-2');
+        const spinBtn = document.getElementById('btn-spin');
+        let spinCount = 0; const spinDuration = 12;
+        spinBtn.disabled = true; spinBtn.classList.add('opacity-50','cursor-not-allowed');
+        const spinInterval = setInterval(() => {
+            let t1 = Math.floor(Math.random() * state.students.length);
+            let t2 = Math.floor(Math.random() * state.students.length);
+            while (t2 === t1 && state.students.length > 1) t2 = Math.floor(Math.random() * state.students.length);
+            p1Name.textContent = state.students[t1]; p2Name.textContent = state.students[t2];
+            playSound('spin');
+            if (++spinCount >= spinDuration) {
+                clearInterval(spinInterval);
+                let f1 = Math.floor(Math.random() * state.students.length);
+                let f2 = Math.floor(Math.random() * state.students.length);
+                while (f2 === f1 && state.students.length > 1) f2 = Math.floor(Math.random() * state.students.length);
+                state.currentDuel.player1 = state.students[f1];
+                state.currentDuel.player2 = state.students[f2];
+                p1Name.textContent = state.currentDuel.player1; p2Name.textContent = state.currentDuel.player2;
+                document.getElementById('slot-player-1-score').textContent = `${state.scores[state.currentDuel.player1]?.score || 0} Pts`;
+                document.getElementById('slot-player-2-score').textContent = `${state.scores[state.currentDuel.player2]?.score || 0} Pts`;
+                spinBtn.disabled = false; spinBtn.classList.remove('opacity-50','cursor-not-allowed');
+                playSound('cheer'); showCelebrationModal(state.currentDuel.player1, state.currentDuel.player2);
+                nextChallenge();
+            }
+        }, 120);
+    }
+
+    function showCelebrationModal(p1, p2) {
+        const modal = document.getElementById('celebration-modal');
+        document.getElementById('modal-title').textContent = "គូប្រកួតត្រូវបានរកឃើញ!";
+        document.getElementById('modal-body').innerHTML = `សូមអញ្ជើញ <strong class="text-blue-600 text-2xl mx-1">${p1}</strong> និង <strong class="text-emerald-600 text-2xl mx-1">${p2}</strong> ឡើងមកកាន់សង្វៀន!`;
+        modal.classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('celebration-modal').classList.add('hidden'); }
+
+    function nextChallenge() {
+        stopTimer(); resetGameControlButtons();
+        if (state.gameMode === 'spelling') state.isRevealed = true;
+        else state.isRevealed = false;
+
+        if (state.gameMode === 'spelling' || state.gameMode === 'word_scramble') {
+            if (state.words.length === 0) { state.currentTarget = ""; renderArenaDisplay(); return; }
+            state.currentTarget = state.words[Math.floor(Math.random() * state.words.length)];
+            if (state.gameMode === 'word_scramble') {
+                let chars = state.currentTarget.split('');
+                let scrambled = [...chars];
+                while (scrambled.join('') === state.currentTarget && state.currentTarget.length > 1) shuffleArray(scrambled);
+                state.scrambledItems = scrambled;
+            }
+        } else if (state.gameMode === 'sentence_scramble') {
+            if (state.sentences.length === 0) { state.currentTarget = ""; renderArenaDisplay(); return; }
+            state.currentTarget = state.sentences[Math.floor(Math.random() * state.sentences.length)];
+            let words = state.currentTarget.trim().split(/\s+/);
+            let scrambledWords = [...words];
+            while (scrambledWords.join(' ') === words.join(' ') && words.length > 1) shuffleArray(scrambledWords);
+            state.scrambledItems = scrambledWords;
+        }
+        renderArenaDisplay();
+    }
+
+    function renderArenaDisplay() {
+        const container = document.getElementById('dynamic-arena-display');
+        container.innerHTML = '';
+        if (!state.currentTarget) { container.innerHTML = `<h2 class="english-font text-3xl font-bold text-rose-500">មិនមានទិន្នន័យ (សូមបញ្ចូលបញ្ជីជាមុនសិន)</h2>`; return; }
+
+        if (state.gameMode === 'spelling') {
+            document.getElementById('toggle-icon').textContent = state.isRevealed ? "👁️" : "👁️‍🗨️";
+            document.getElementById('toggle-text').textContent = state.isRevealed ? "លាក់ពាក្យ" : "បង្ហាញពាក្យ";
+            if (state.isRevealed) {
+                container.innerHTML = `<h2 class="english-font text-[5rem] md:text-[8rem] lg:text-[9rem] leading-none font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-br from-purple-600 via-pink-500 to-rose-500 word-glow drop-shadow-xl py-4">${state.currentTarget}</h2>`;
+            } else {
+                container.innerHTML = `<div class="bg-indigo-50 border-4 border-indigo-100 px-12 py-8 rounded-[3rem] flex flex-col items-center gap-4 shadow-xl transform transition-transform my-4"><span class="text-7xl md:text-8xl animate-bounce">🤫</span><p class="text-xl md:text-2xl font-black text-indigo-800">ពាក្យត្រូវបានលាក់!</p><button onclick="revealForVerification()" class="mt-4 bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-slate-900 font-black text-lg px-8 py-3 rounded-full transition shadow-lg shadow-yellow-500/30 flex items-center gap-2 border-2 border-white">👁️ បង្ហាញដើម្បីផ្ទៀងផ្ទាត់</button></div>`;
+            }
+        } else if (state.gameMode === 'word_scramble') {
+            const itemsToRender = state.isRevealed ? state.currentTarget.split('') : state.scrambledItems;
+            let blocksHTML = `<div class="flex flex-wrap justify-center gap-3 md:gap-4 my-6">`;
+            itemsToRender.forEach(char => {
+                if (char.trim() === '') return;
+                const correctClass = state.isRevealed ? "correct scale-110 shadow-lg" : "";
+                blocksHTML += `<div class="scramble-block text-5xl md:text-7xl p-4 md:p-6 min-w-[70px] md:min-w-[100px] ${correctClass}">${char}</div>`;
+            });
+            blocksHTML += `</div>`;
+            if (!state.isRevealed) blocksHTML += `<button onclick="revealForVerification()" class="mt-6 bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-slate-900 font-black text-lg px-8 py-3 rounded-full transition shadow-lg shadow-yellow-500/30 flex items-center gap-2 border-2 border-white">✨ បង្ហាញចម្លើយត្រឹមត្រូវ</button>`;
+            container.innerHTML = blocksHTML;
+        } else if (state.gameMode === 'sentence_scramble') {
+            const itemsToRender = state.isRevealed ? state.currentTarget.split(/\s+/) : state.scrambledItems;
+            let blocksHTML = `<div class="flex flex-wrap justify-center gap-3 md:gap-5 my-6">`;
+            itemsToRender.forEach(word => {
+                const correctClass = state.isRevealed ? "correct scale-105 shadow-lg" : "";
+                blocksHTML += `<div class="scramble-block text-3xl md:text-5xl px-6 py-4 md:py-6 ${correctClass}">${word}</div>`;
+            });
+            blocksHTML += `</div>`;
+            if (!state.isRevealed) blocksHTML += `<button onclick="revealForVerification()" class="mt-8 bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-slate-900 font-black text-lg px-8 py-3 rounded-full transition shadow-lg shadow-yellow-500/30 flex items-center gap-2 border-2 border-white">✨ បង្ហាញចម្លើយត្រឹមត្រូវ</button>`;
+            container.innerHTML = blocksHTML;
+        }
+    }
+
+    function toggleWordVisibility() {
+        if (state.gameMode === 'spelling') { state.isRevealed = !state.isRevealed; renderArenaDisplay(); }
+    }
+    function revealForVerification() {
+        state.isRevealed = true; renderArenaDisplay();
+        if (state.gameMode !== 'spelling') playSound('success');
+    }
+    function pronounceTarget() {
+        if (!state.currentTarget) return;
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(state.currentTarget);
+            utterance.lang = 'en-US'; utterance.rate = state.gameMode === 'sentence_scramble' ? 0.9 : 0.85;
+            window.speechSynthesis.speak(utterance);
+        } else { alert("⚠️ ឧបករណ៍មិនគាំទ្រប្រព័ន្ធនិយាយភាសានោះទេ!"); }
+    }
+
+    function startChallenge() {
+        if (!state.currentDuel.player1 || !state.currentDuel.player2) {
+            const modal = document.getElementById('celebration-modal');
+            document.getElementById('modal-emoji').textContent = "⚠️";
+            document.getElementById('modal-title').textContent = "សូមបង្វិលរកអ្នកប្រកួតសិន!";
+            document.getElementById('modal-body').textContent = "សូមចុចប៊ូតុង 'បង្វិលរកគូប្រកួតថ្មី' ជាមុនសិន។";
+            modal.classList.remove('hidden'); return;
+        }
+        stopTimer(); pronounceTarget();
+        ['btn-win-p1','btn-win-p2','btn-win-both','btn-fail-all'].forEach(id => document.getElementById(id).disabled = false);
+        state.timer.remaining = state.timer.duration; state.timer.active = true; updateTimerUI();
+        state.timer.interval = setInterval(() => {
+            state.timer.remaining--;
+            if (state.timer.remaining <= 3 && state.timer.remaining > 0) playSound('tick');
+            updateTimerUI();
+            if (state.timer.remaining <= 0) {
+                stopTimer(); playSound('buzzer');
+                const timerText = document.getElementById('timer-text');
+                timerText.textContent = "⌛ អស់ម៉ោង!"; timerText.className = "font-black text-rose-600 text-3xl md:text-4xl animate-pulse";
+                if (state.gameMode === 'spelling') { state.isRevealed = false; renderArenaDisplay(); }
+                document.getElementById('timer-bar').className = "bg-gradient-to-r from-rose-500 to-red-500 h-full rounded-full transition-all duration-300 w-full timer-glow-red";
+            }
+        }, 1000);
+    }
+
+    function stopTimer() {
+        if (state.timer.interval) { clearInterval(state.timer.interval); state.timer.interval = null; }
+        state.timer.active = false;
+    }
+    function updateTimerUI() {
+        const percentage = (state.timer.remaining / state.timer.duration) * 100;
+        const timerBar = document.getElementById('timer-bar'); const timerText = document.getElementById('timer-text');
+        timerBar.style.width = `${percentage}%`; timerText.textContent = `${state.timer.remaining} វិនាទី`;
+        if (state.timer.remaining > 8) {
+            timerBar.className = "bg-gradient-to-r from-emerald-400 to-green-400 h-full rounded-full transition-all duration-1000 w-full timer-glow-green";
+            timerText.className = "font-black text-emerald-500 text-3xl md:text-4xl";
+        } else if (state.timer.remaining > 3) {
+            timerBar.className = "bg-gradient-to-r from-amber-400 to-yellow-400 h-full rounded-full transition-all duration-1000 w-full timer-glow-yellow";
+            timerText.className = "font-black text-amber-500 text-3xl md:text-4xl";
+        } else {
+            timerBar.className = "bg-gradient-to-r from-rose-400 to-red-500 h-full rounded-full transition-all duration-1000 w-full timer-glow-red animate-pulse";
+            timerText.className = "font-black text-rose-500 text-3xl md:text-4xl animate-bounce";
+        }
+    }
+    function resetGameControlButtons() {
+        ['btn-win-p1','btn-win-p2','btn-win-both','btn-fail-all'].forEach(id => document.getElementById(id).disabled = true);
+        const timerBar = document.getElementById('timer-bar');
+        timerBar.style.width = "100%"; timerBar.className = "bg-gradient-to-r from-emerald-400 to-green-400 h-full rounded-full w-full timer-glow-green";
+        const timerText = document.getElementById('timer-text');
+        timerText.textContent = "15 វិនាទី"; timerText.className = "font-black text-emerald-500 text-3xl md:text-4xl";
+    }
+
+    // ====================================================
+    // AWARD SCORE
+    // ====================================================
+    function awardScore(result) {
+        const p1 = state.currentDuel.player1; const p2 = state.currentDuel.player2;
+        if (!p1 || !p2) return;
+        stopTimer();
+        if (!state.scores[p1]) state.scores[p1] = { score: 0, correct: 0 };
+        if (!state.scores[p2]) state.scores[p2] = { score: 0, correct: 0 };
+
+        let winners = [];
+
+        if (result === 'player1') {
+            state.scores[p1].score += 10; state.scores[p1].correct += 1;
+            winners = [{ name: p1, pts: '+10', emoji: '🏅', color: '#3b82f6' }];
+        } else if (result === 'player2') {
+            state.scores[p2].score += 10; state.scores[p2].correct += 1;
+            winners = [{ name: p2, pts: '+10', emoji: '🏅', color: '#10b981' }];
+        } else if (result === 'draw') {
+            state.scores[p1].score += 5; state.scores[p1].correct += 1;
+            state.scores[p2].score += 5; state.scores[p2].correct += 1;
+            winners = [
+                { name: p1, pts: '+5', emoji: '🤝', color: '#3b82f6' },
+                { name: p2, pts: '+5', emoji: '🤝', color: '#10b981' }
+            ];
+        } else {
+            playSound('buzzer');
+            showFailModal();
+            resetGameControlButtons();
+            document.getElementById('slot-player-1-score').textContent = `${state.scores[p1].score} Pts`;
+            document.getElementById('slot-player-2-score').textContent = `${state.scores[p2].score} Pts`;
+            localStorage.setItem('spell_scores', JSON.stringify(state.scores));
+            return;
+        }
+
+        document.getElementById('slot-player-1-score').textContent = `${state.scores[p1].score} Pts`;
+        document.getElementById('slot-player-2-score').textContent = `${state.scores[p2].score} Pts`;
+        localStorage.setItem('spell_scores', JSON.stringify(state.scores));
+
+        showScoreCelebration(winners, result);
+        resetGameControlButtons();
+    }
+
+    function showFailModal() {
+        const modal = document.getElementById('celebration-modal');
+        document.getElementById('modal-emoji').textContent = "😢";
+        document.getElementById('modal-title').textContent = "បញ្ចប់វគ្គ!";
+        document.getElementById('modal-body').innerHTML = "❌ គួរឲ្យសោកស្ដាយ! មិនមានអ្នកទទួលបានពិន្ទុឡើយ។";
+        modal.classList.remove('hidden');
+    }
+
+    function showScoreCelebration(winners, result) {
+        const modal = document.getElementById('score-celebrate-modal');
+        const isDraw = result === 'draw';
+
+        const primary = winners[0];
+        document.getElementById('sc-emoji').textContent = isDraw ? '🤝' : '🏆';
+        document.getElementById('sc-subtitle').textContent = isDraw ? 'ត្រូវទាំងពីរ!' : 'ចំណាញ!';
+
+        if (isDraw) {
+            document.getElementById('sc-name').innerHTML = `<span style="color:#60a5fa">${winners[0].name}</span> & <span style="color:#34d399">${winners[1].name}</span>`;
+        } else {
+            document.getElementById('sc-name').textContent = primary.name;
+        }
+        document.getElementById('sc-pts').textContent = `${primary.pts} Pts`;
+
+        const lbContainer = document.getElementById('sc-leaderboard');
+        lbContainer.innerHTML = '';
+        const winnerNames = winners.map(w => w.name);
+
+        const rankList = state.students.map(s => ({
+            name: s,
+            score: state.scores[s]?.score || 0,
+            correct: state.scores[s]?.correct || 0
+        })).sort((a, b) => b.score - a.score);
+
+        const medals = ['🥇','🥈','🥉'];
+        rankList.slice(0, 6).forEach((student, idx) => {
+            const isWinner = winnerNames.includes(student.name);
+            const row = document.createElement('div');
+            row.className = `lb-row ${isWinner ? 'highlight' : ''}`;
+            row.style.animationDelay = `${idx * 0.07}s`;
+            row.innerHTML = `
+                <span class="text-2xl w-8 text-center">${medals[idx] || `<span class="text-white/40 font-bold text-sm">${idx+1}</span>`}</span>
+                <span class="flex-1 font-black text-white text-base truncate ${isWinner ? 'text-yellow-300' : ''}">${student.name}</span>
+                <span class="text-emerald-400 font-bold text-sm">${student.correct} ✓</span>
+                <span class="font-black text-pink-300 text-lg min-w-[60px] text-right">${student.score} Pts</span>
+            `;
+            lbContainer.appendChild(row);
+        });
+
+        const nameEl = document.getElementById('sc-name');
+        const emojiEl = document.getElementById('sc-emoji');
+        const ptsEl = document.getElementById('sc-pts');
+        [nameEl, emojiEl, ptsEl].forEach(el => { el.style.animation = 'none'; requestAnimationFrame(() => { el.style.animation = ''; }); });
+
+        modal.classList.remove('hidden');
+        playSound('award_fanfare');
+        if (!isDraw) spawnConfetti(70);
+        else spawnConfetti(40);
+    }
+
+    function closeCelebrationModal() {
+        document.getElementById('score-celebrate-modal').classList.add('hidden');
+    }
+
+    // --- LEADERBOARD ---
+    function updateScoresLeaderboard() {
+        const tableBody = document.getElementById('leaderboard-body');
+        const emptyNotice = document.getElementById('leaderboard-empty');
+        tableBody.innerHTML = '';
+        const rankableList = state.students.map(student => {
+            const record = state.scores[student] || { score: 0, correct: 0 };
+            return { name: student, score: record.score, correct: record.correct };
+        }).sort((a, b) => b.score - a.score);
+
+        if (rankableList.length === 0 || rankableList.every(s => s.score === 0)) { emptyNotice.classList.remove('hidden'); return; }
+        emptyNotice.classList.add('hidden');
+        rankableList.forEach((student, index) => {
+            const tr = document.createElement('tr');
+            tr.className = "hover:bg-pink-50 transition-colors";
+            let rankLabel = `<span class="text-xl font-black text-slate-500">${index + 1}</span>`;
+            if (index === 0) rankLabel = '<span class="text-4xl">🥇</span>';
+            else if (index === 1) rankLabel = '<span class="text-4xl">🥈</span>';
+            else if (index === 2) rankLabel = '<span class="text-4xl">🥉</span>';
+            tr.innerHTML = `
+                <td class="py-5 px-6 text-center">${rankLabel}</td>
+                <td class="py-5 px-6 font-black text-xl text-slate-700">${student.name}</td>
+                <td class="py-5 px-6 text-center font-black text-lg text-emerald-500">${student.correct} ដង</td>
+                <td class="py-5 px-6 text-right font-black text-2xl text-pink-600">${student.score} Pts</td>
+            `;
+            tableBody.appendChild(tr);
+        });
+    }
+
+    function resetScores() {
+        if (confirm("តើអ្នកពិតជាចង់កំណត់ពិន្ទុសិស្សទាំងអស់ឡើងវិញឬទេ?")) {
+            state.scores = {};
+            state.students.forEach(student => { state.scores[student] = { score: 0, correct: 0 }; });
+            localStorage.setItem('spell_scores', JSON.stringify(state.scores));
+            updateScoresLeaderboard();
+            document.getElementById('slot-player-1-score').textContent = "0 Pts";
+            document.getElementById('slot-player-2-score').textContent = "0 Pts";
+            showQuickNotice("✅ បានកំណត់ពិន្ទុឡើងវិញរួចរាល់!");
+        }
+    }
+
+    // ====================================================
+    // FLASHCARD LOGIC 
+    // ====================================================
+    let fcUploadedImage = "";
+    let fcCurrentReviewIndex = 0;
+    let fcIsFlipped = false;
+    let fcDisplayMode = 'word-front'; 
+
+    function handleImageUpload(e) {
+        const file = e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            fcUploadedImage = event.target.result;
+            const preview = document.getElementById('fc-image-preview');
+            preview.src = fcUploadedImage; preview.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function addFlashcard() {
+        const wordInput = document.getElementById('fc-word');
+        const meaningInput = document.getElementById('fc-meaning');
+        const word = wordInput.value.trim(); const meaning = meaningInput.value.trim();
+        if (!word || !meaning) { showQuickNotice("⚠️ សូមបញ្ចូលពាក្យ និងអត្ថន័យ!"); return; }
+        state.flashcards.unshift({ word, meaning, image: fcUploadedImage });
+        try {
+            localStorage.setItem('krou_flashcards', JSON.stringify(state.flashcards));
+            showQuickNotice("✅ បានបន្ថែមជោគជ័យ!");
+            wordInput.value = ''; meaningInput.value = ''; fcUploadedImage = '';
+            document.getElementById('fc-image').value = '';
+            document.getElementById('fc-image-preview').classList.add('hidden');
+            document.getElementById('fc-image-preview').src = '';
+            renderFlashcards();
+        } catch (e) {
+            state.flashcards.shift();
+            showQuickNotice("❌ បរាជ័យ! ទំហំរូបភាពអាចនឹងធំពេក!");
+        }
+    }
+
+    function deleteFlashcard(idx) {
+        if (confirm("តើអ្នកពិតជាចង់លុបកាតពាក្យនេះមែនទេ?")) {
+            state.flashcards.splice(idx, 1);
+            localStorage.setItem('krou_flashcards', JSON.stringify(state.flashcards));
+            renderFlashcards();
+        }
+    }
+
+    function renderFlashcards() {
+        const grid = document.getElementById('flashcard-grid');
+        const count = document.getElementById('fc-count');
+        if (!grid || !count) return;
+        count.textContent = state.flashcards.length;
+        grid.innerHTML = '';
+        if (state.flashcards.length === 0) {
+            grid.innerHTML = `<div class="col-span-full text-center text-slate-400 py-10 font-bold">មិនទាន់មានកាតពាក្យនៅឡើយទេ</div>`;
+            return;
+        }
+        state.flashcards.forEach((fc, idx) => {
+            const card = document.createElement('div');
+            card.className = "bg-white border-2 border-slate-100 rounded-2xl p-4 shadow-sm flex flex-col items-center relative group hover:border-pink-300 transition duration-300";
+            card.innerHTML = `
+                <button onclick="deleteFlashcard(${idx})" class="absolute -top-3 -right-3 bg-rose-500 hover:bg-rose-600 text-white w-8 h-8 rounded-full text-sm font-bold opacity-0 group-hover:opacity-100 transition shadow-md z-10 flex items-center justify-center">✕</button>
+                ${fc.image ? `<img src="${fc.image}" class="w-full h-24 object-cover rounded-xl mb-3 shadow-sm border border-slate-100">` : `<div class="w-full h-24 bg-indigo-50 rounded-xl mb-3 flex items-center justify-center text-4xl shadow-inner text-indigo-200">🔤</div>`}
+                <h4 class="font-black text-indigo-900 text-lg md:text-xl truncate w-full text-center">${fc.word}</h4>
+                <p class="text-sm font-bold text-slate-500 truncate w-full text-center mt-1">${fc.meaning}</p>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function toggleFcDisplayMode() {
+        fcDisplayMode = (fcDisplayMode === 'word-front') ? 'image-front' : 'word-front';
+        const btn = document.getElementById('btn-fc-mode');
+        if (fcDisplayMode === 'word-front') {
+            btn.innerHTML = '🔀 មុខ: ពាក្យ';
+        } else {
+            btn.innerHTML = '🔀 មុខ: រូបភាព';
+        }
+    }
+
+    function openFlashcardReview() {
+        if (state.flashcards.length === 0) { showQuickNotice("⚠️ សូមបញ្ចូលកាតពាក្យជាមុនសិន!"); return; }
+        fcCurrentReviewIndex = 0; fcIsFlipped = false;
+        document.getElementById('fc-review-modal').classList.remove('hidden');
+        renderProgressDots();
+        updateReviewCard();
+    }
+    function closeFlashcardReview() { document.getElementById('fc-review-modal').classList.add('hidden'); }
+
+    function renderProgressDots() {
+        const container = document.getElementById('fc-progress-dots');
+        container.innerHTML = '';
+        const total = Math.min(state.flashcards.length, 20);
+        for (let i = 0; i < total; i++) {
+            const dot = document.createElement('div');
+            dot.className = `fc-dot ${i === fcCurrentReviewIndex ? 'active' : ''}`;
+            dot.id = `fc-dot-${i}`;
+            container.appendChild(dot);
+        }
+        if (state.flashcards.length > 20) {
+            const more = document.createElement('span');
+            more.className = 'text-white/30 text-xs font-bold';
+            more.textContent = `+${state.flashcards.length - 20}`;
+            container.appendChild(more);
+        }
+    }
+
+    function updateProgressDots() {
+        document.querySelectorAll('[id^="fc-dot-"]').forEach((dot, i) => {
+            dot.classList.toggle('active', i === fcCurrentReviewIndex);
+        });
+    }
+
+    function updateReviewCard() {
+        const fc = state.flashcards[fcCurrentReviewIndex];
+        document.getElementById('fc-review-counter').textContent = `${fcCurrentReviewIndex + 1} / ${state.flashcards.length}`;
+
+        const frontEl = document.querySelector('.flip-card-front');
+        const backEl = document.querySelector('.flip-card-back');
+
+        if (fcDisplayMode === 'word-front') {
+            frontEl.innerHTML = `
+                <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-violet-500 via-pink-500 to-rose-400"></div>
+                <span class="absolute top-4 sm:top-5 text-xs font-black uppercase tracking-[0.3em] text-slate-300">ពាក្យ (WORD)</span>
+                <h2 class="english-font text-5xl sm:text-6xl md:text-8xl font-black text-indigo-900 text-center break-words px-4 sm:px-8 leading-none drop-shadow-sm">${fc.word}</h2>
+                <div class="absolute bottom-4 sm:bottom-5 flex items-center gap-2 text-slate-300 text-xs font-bold uppercase tracking-widest">
+                    <span>👆</span><span>ចុចដើម្បីមើលចម្លើយ</span>
+                </div>
+            `;
+            
+            let imgHtml = fc.image ? `<img src="${fc.image}" class="max-h-[38%] w-auto rounded-2xl object-cover shadow-xl border-4 border-white/20">` : '';
+            backEl.innerHTML = `
+                <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-yellow-400 via-pink-400 to-purple-400"></div>
+                <span class="absolute top-4 sm:top-5 text-xs font-black uppercase tracking-[0.3em] text-white/40">រូបភាព & អត្ថន័យ</span>
+                ${imgHtml}
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-white text-center break-words px-4 sm:px-8 leading-relaxed drop-shadow-lg">${fc.meaning}</h2>
+                <div class="absolute bottom-4 sm:bottom-5 flex items-center gap-2 text-white/30 text-xs font-bold uppercase tracking-widest">
+                    <span>👆</span><span>ចុចដើម្បីត្រឡប់</span>
+                </div>
+            `;
+        } else {
+            let imgHtmlFront = fc.image 
+                ? `<img src="${fc.image}" class="max-h-[60%] w-auto rounded-2xl object-cover shadow-xl border-4 border-white/20">` 
+                : `<div class="text-7xl opacity-30">🖼️</div><p class="text-slate-400 font-bold mt-4 uppercase text-sm tracking-wider">មិនមានរូបភាព</p>`;
+
+            frontEl.innerHTML = `
+                <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-violet-500 via-pink-500 to-rose-400"></div>
+                <span class="absolute top-4 sm:top-5 text-xs font-black uppercase tracking-[0.3em] text-slate-300">រូបភាព (IMAGE)</span>
+                ${imgHtmlFront}
+                <div class="absolute bottom-4 sm:bottom-5 flex items-center gap-2 text-slate-300 text-xs font-bold uppercase tracking-widest">
+                    <span>👆</span><span>ចុចដើម្បីមើលចម្លើយ</span>
+                </div>
+            `;
+
+            backEl.innerHTML = `
+                <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-yellow-400 via-pink-400 to-purple-400"></div>
+                <span class="absolute top-4 sm:top-5 text-xs font-black uppercase tracking-[0.3em] text-white/40">ពាក្យ & អត្ថន័យ</span>
+                <h2 class="english-font text-4xl sm:text-5xl md:text-6xl font-black text-yellow-300 text-center break-words px-4 sm:px-8 mb-2 drop-shadow-lg">${fc.word}</h2>
+                <div class="w-1/2 h-1 bg-white/20 rounded-full my-2 sm:my-4"></div>
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-black text-white text-center break-words px-4 sm:px-8 leading-relaxed drop-shadow-lg">${fc.meaning}</h2>
+                <div class="absolute bottom-4 sm:bottom-5 flex items-center gap-2 text-white/30 text-xs font-bold uppercase tracking-widest">
+                    <span>👆</span><span>ចុចដើម្បីត្រឡប់</span>
+                </div>
+            `;
+        }
+
+        const inner = document.getElementById('fc-review-inner');
+        const wrap = document.querySelector('.fc-card-wrap'); // Add Reference to wrapper
+        
+        fcIsFlipped = false;
+        inner.style.transform = 'rotateY(0deg)';
+
+        // BUG FIX: Animate the wrapper instead of the inner card so that
+        // the 'transform: translateY' animation doesn't overwrite the 'transform: rotateY' flipping action
+        wrap.classList.remove('fc-card-animate');
+        void wrap.offsetWidth;
+        wrap.classList.add('fc-card-animate');
+        
+        updateProgressDots();
+    }
+
+    function flipReviewCard(e) {
+        if(e) e.stopPropagation();
+        fcIsFlipped = !fcIsFlipped;
+        document.getElementById('fc-review-inner').style.transform = fcIsFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)';
+        playSound('flip');
+    }
+
+    function nextFlashcard(e) {
+        if (e) e.stopPropagation();
+        if (fcCurrentReviewIndex < state.flashcards.length - 1) {
+            fcCurrentReviewIndex++; updateReviewCard();
+        } else {
+            playSound('cheer');
+            showQuickNotice("🎉 អ្នកបានមើលចប់កាតពាក្យទាំងអស់ហើយ!");
+            closeFlashcardReview();
+        }
+    }
+    function prevFlashcard(e) {
+        if (e) e.stopPropagation();
+        if (fcCurrentReviewIndex > 0) { fcCurrentReviewIndex--; updateReviewCard(); }
+    }
+
+    // Keyboard navigation for flashcards
+    document.addEventListener('keydown', (e) => {
+        const fcModal = document.getElementById('fc-review-modal');
+        if (!fcModal.classList.contains('hidden')) {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextFlashcard(null);
+            else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevFlashcard(null);
+            else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipReviewCard(null); }
+            else if (e.key === 'Escape') closeFlashcardReview();
+        }
+        const scModal = document.getElementById('score-celebrate-modal');
+        if (!scModal.classList.contains('hidden') && (e.key === 'Escape' || e.key === 'Enter')) closeCelebrationModal();
+    });
+    </script>
+</body>
+</html>
